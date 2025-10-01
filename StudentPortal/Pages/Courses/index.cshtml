@@ -1,0 +1,44 @@
+@page
+@model StudentPortal.Pages.Courses.IndexModel
+@{
+    ViewData["Title"] = "Courses";
+}
+
+<h1>Courses</h1>
+
+<form method="get">
+    <input name="q" value="@(Model.q ?? "")" placeholder="Search…" />
+    <button>Search</button>
+</form>
+
+@if (Model.Vulnerable)
+{
+    <!-- BAD: Reflected XSS demo (intentionally dangerous) -->
+    <p>Results for: @Html.Raw(Request.Query["q"])</p>
+}
+else
+{
+    <!-- GOOD: Razor encodes by default -->
+    <p>Results for: @Model.q</p>
+}
+
+<ul>
+    @foreach (var c in Model.Results)
+    {
+        <li><strong>@c.Code</strong> — @c.Title</li>
+    }
+</ul>
+
+@if (Model.Vulnerable)
+{
+    <div style="margin-top:1rem;color:#b00">
+        <strong>VULNERABLE MODE:</strong> Try adding <code>&lt;script&gt;alert(1)&lt;/script&gt;</code> to the <em>q</em>
+        parameter.
+    </div>
+}
+else
+{
+    <div style="margin-top:1rem;color:#0a0">
+        <strong>HARDENED MODE:</strong> Output is encoded; the script won’t execute.
+    </div>
+}
